@@ -1,0 +1,82 @@
+<main class="converter-page">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">Localization Workflow</p>
+    <h1 id="page-title">ARB to CSV and Back</h1>
+    <p class="subtitle">
+      Upload one or many ARB files, generate a merged CSV for translators, then import the edited CSV and export translated ARB files as ZIP.
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="arb-upload-title">
+    <h2 id="arb-upload-title">1. Upload ARB files</h2>
+    <p>Files are merged by key. An English ARB (for example app_en.arb) is required, and English is always the first locale column in CSV.</p>
+    <label class="file-picker" for="arb-input">Select .arb files</label>
+    <input
+      id="arb-input"
+      type="file"
+      accept=".arb,application/json"
+      multiple
+      (change)="onArbFilesSelected($event)"
+    />
+    <p class="hint">Loaded files: {{ sourceCount() }}</p>
+    <button type="button" class="primary" [disabled]="!canDownloadCsv()" (click)="onDownloadCsv()">
+      Download merged CSV
+    </button>
+  </section>
+
+  <section class="panel" aria-labelledby="csv-title">
+    <h2 id="csv-title">2. Import translated CSV</h2>
+    <p>Only CSV generated from this screen is supported for round-trip conversion.</p>
+    <label class="file-picker" for="csv-input">Select translated .csv</label>
+    <input
+      id="csv-input"
+      type="file"
+      accept=".csv,text/csv"
+      (change)="onCsvFileSelected($event)"
+    />
+    <button type="button" class="primary" [disabled]="!canExportArbZip()" (click)="onExportArbZip()">
+      Export ARB ZIP
+    </button>
+    <p class="hint" [attr.aria-live]="'polite'">CSV imported: {{ csvImported() ? 'Yes' : 'No' }}</p>
+  </section>
+
+  <section class="panel status" aria-live="polite">
+    <h2>Status</h2>
+    <p>{{ statusMessage() }}</p>
+    @if (errorMessages().length > 0) {
+      <ul class="errors" aria-label="Errors">
+        @for (message of errorMessages(); track message) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (mergedTable(); as table) {
+    <section class="panel" aria-labelledby="preview-title">
+      <h2 id="preview-title">Preview (first 8 rows)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+                <th scope="col">Key</th>
+              @for (column of table.columns; track column.sourceId) {
+                <th scope="col">{{ column.header }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of previewRows(); track row.key) {
+              <tr>
+                <th scope="row">{{ row.key }}</th>
+                @for (column of table.columns; track column.sourceId) {
+                  <td>{{ row.valuesBySourceId[column.sourceId] }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>
